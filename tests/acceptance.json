@@ -1,0 +1,100 @@
+[
+  {
+    "method": "GET",
+    "path": "/",
+    "body": "",
+    "status": 200,
+    "expected": "InsightForge"
+  },
+  {
+    "method": "GET",
+    "path": "/api/projects",
+    "body": "",
+    "status": 200,
+    "expected": "[]"
+  },
+  {
+    "method": "POST",
+    "path": "/api/projects",
+    "body": "{\"name\":\"Demo\",\"domain\":\"example.com\"}",
+    "status": 201,
+    "expected": "{\"id\":1,\"name\":\"Demo\",\"domain\":\"example.com\",\"tracking_id\":\"if_1\"}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/projects/1/analytics",
+    "body": "",
+    "status": 200,
+    "expected": "{\"page_views\":0,\"unique_visitors\":0,\"sessions\":0,\"avg_session_seconds\":0,\"conversion_rate\":0,\"daily\":[],\"weekly\":[],\"top_pages\":[],\"sources\":[],\"devices\":[],\"browsers\":[]}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/events",
+    "body": "{\"tracking_id\":\"if_1\",\"visitor_id\":\"anon-a\",\"session_id\":\"sess-a\",\"type\":\"page_view\",\"path\":\"/\",\"timestamp\":\"2025-01-01T10:00:00Z\",\"referrer\":\"\",\"device\":\"desktop\",\"browser\":\"Chrome\"}",
+    "status": 202,
+    "expected": "{\"accepted\":true}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/events",
+    "body": "{\"tracking_id\":\"if_1\",\"visitor_id\":\"anon-a\",\"session_id\":\"sess-a\",\"type\":\"page_view\",\"path\":\"/pricing\",\"timestamp\":\"2025-01-01T10:00:10Z\",\"referrer\":\"https://google.com/search?q=example\",\"device\":\"desktop\",\"browser\":\"Chrome\"}",
+    "status": 202,
+    "expected": "{\"accepted\":true}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/events",
+    "body": "{\"tracking_id\":\"if_1\",\"visitor_id\":\"anon-a\",\"session_id\":\"sess-a\",\"type\":\"conversion\",\"path\":\"/pricing\",\"timestamp\":\"2025-01-01T10:00:10Z\",\"referrer\":\"https://google.com/search?q=example\",\"device\":\"desktop\",\"browser\":\"Chrome\"}",
+    "status": 202,
+    "expected": "{\"accepted\":true}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/projects/1/analytics",
+    "body": "",
+    "status": 200,
+    "expected": "{\"page_views\":2,\"unique_visitors\":1,\"sessions\":1,\"avg_session_seconds\":10,\"conversion_rate\":100,\"daily\":[{\"date\":\"2025-01-01\",\"page_views\":2}],\"weekly\":[{\"week\":\"2025-W01\",\"page_views\":2}],\"top_pages\":[{\"path\":\"/\",\"views\":1},{\"path\":\"/pricing\",\"views\":1}],\"sources\":[{\"source\":\"direct\",\"views\":1},{\"source\":\"google.com\",\"views\":1}],\"devices\":[{\"name\":\"desktop\",\"views\":2}],\"browsers\":[{\"name\":\"Chrome\",\"views\":2}]}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/projects/1/imports",
+    "body": "{\"filename\":\"demo.csv\",\"csv\":\"visits,orders\\n10,1\\n20,2\\n30,3\\n\"}",
+    "status": 201,
+    "expected": "{\"filename\":\"demo.csv\",\"rows\":3,\"columns\":[\"visits\",\"orders\"],\"missing_values\":0,\"statistics\":{\"visits\":{\"count\":3,\"mean\":20.0,\"min\":10.0,\"max\":30.0},\"orders\":{\"count\":3,\"mean\":2.0,\"min\":1.0,\"max\":3.0}},\"correlations\":{\"visits:orders\":1.0}}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/events",
+    "body": "{\"tracking_id\":\"unknown\",\"visitor_id\":\"anon-b\",\"session_id\":\"sess-b\",\"type\":\"page_view\",\"path\":\"/\",\"timestamp\":\"2025-01-01T10:00:00Z\",\"referrer\":\"\",\"device\":\"desktop\",\"browser\":\"Chrome\"}",
+    "status": 404,
+    "expected": "{\"error\":\"Unknown tracking_id\"}"
+  },
+  {
+    "method": "POST",
+    "path": "/api/projects",
+    "body": "{\"name\":\"Second\",\"domain\":\"second.example\"}",
+    "status": 201,
+    "expected": "{\"id\":2,\"name\":\"Second\",\"domain\":\"second.example\",\"tracking_id\":\"if_2\"}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/projects/2/analytics",
+    "body": "",
+    "status": 200,
+    "expected": "{\"page_views\":0,\"unique_visitors\":0,\"sessions\":0,\"avg_session_seconds\":0,\"conversion_rate\":0,\"daily\":[],\"weekly\":[],\"top_pages\":[],\"sources\":[],\"devices\":[],\"browsers\":[]}"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/projects/1",
+    "body": "",
+    "status": 200,
+    "expected": "{\"deleted\":true}"
+  },
+  {
+    "method": "GET",
+    "path": "/api/projects",
+    "body": "",
+    "status": 200,
+    "expected": "[{\"id\":2,\"name\":\"Second\",\"domain\":\"second.example\",\"tracking_id\":\"if_2\"}]"
+  }
+]

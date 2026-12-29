@@ -1,0 +1,1 @@
+"""InsightForge local analytics."""

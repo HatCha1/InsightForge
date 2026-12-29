@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InsightForge · local tracking example</title>
+<style>
+  body{font:16px/1.6 system-ui;max-width:640px;margin:10vh auto;padding:24px;color:#202540}
+  button,input{padding:10px;font:inherit;border:1px solid #bec2da;border-radius:8px;margin:4px}
+  button{cursor:pointer;background:#5746d9;color:white}
+  button:disabled{opacity:.45;cursor:default}
+  output{display:block;margin:24px 0}
+</style>
+<h1>Local tracking example</h1>
+<p>Demonstration only. Use a dedicated test project with domain <code>127.0.0.1:8080</code>.
+This page sends a page view and your button events to the local collector after you opt in.
+Your browser stores a random visitor ID and a session ID. Stop to clear them.</p>
+<label>Test tracking ID <input id="project" value="if_1" pattern="if_[0-9]+" required></label>
+<p><button id="allow">Allow analytics</button><button disabled id="stop">Stop</button></p>
+<button disabled id="custom">Track product view</button>
+<button disabled id="convert">Record conversion</button>
+<output id="status" aria-live="polite">Tracking is off.</output>
+<script>
+  const byId = id => document.getElementById(id);
+  const statusLine = byId('status');
+  function enable(active) {
+    byId('project').disabled = byId('allow').disabled = active;
+    for (const key of ['custom','convert','stop']) byId(key).disabled = !active;
+  }
+  byId('allow').onclick = () => {
+    if (!byId('project').reportValidity()) return;
+    const s = document.createElement('script');
+    s.src = 'http://127.0.0.1:8000/tracker.js?id='+byId('project').value;
+    s.dataset.consent = 'granted';
+    s.referrerPolicy = 'no-referrer';
+    byId('allow').disabled = true;
+    s.onload = () => {
+      enable(!!window.InsightForge);
+      statusLine.textContent = window.InsightForge ? 'Tracker loaded. Refresh your dashboard to check receipt.' :
+        'Tracking disabled by browser privacy preferences.';
+    };
+    s.onerror = () => { enable(false); statusLine.textContent='Cannot load tracker. Check port 8000.'; };
+    document.head.append(s);
+  };
+  async function receipt(promise) {
+    statusLine.textContent = await promise ? 'Event accepted.' : 'Event failed. Check domain, tracking ID and server.';
+  }
+  byId('custom').onclick = () => receipt(InsightForge.track('view_product'));
+  byId('convert').onclick = () => receipt(InsightForge.convert('purchase'));
+  byId('stop').onclick = () => {
+    InsightForge.stop();
+    delete window.InsightForge;
+    enable(false);
+    statusLine.textContent = 'Tracking stopped. Prior events remain in the test project.';
+  };
+</script>
+</html>
